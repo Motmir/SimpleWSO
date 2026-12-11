@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -25,7 +26,10 @@ namespace SimpleWSO.Core
         public static List<Aircraft> FindAircraft()
         {
             var result = new List<Aircraft>();
-            foreach (var ac in Object.FindObjectsOfType<Aircraft>())
+            foreach (var ac in (MissionManager.IsRunning
+                ? UnitRegistry.allAircraft.Where(u => u != null && u.gameObject.activeInHierarchy &&
+                    (u.hideFlags & HideFlags.DontSave) == 0).OrderBy(u => u.GetInstanceID()).ToArray()
+                : Object.FindObjectsOfType<Aircraft>()))
             {
                 if (ac != null) result.Add(ac);
             }
